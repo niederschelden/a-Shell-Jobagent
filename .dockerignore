@@ -2,7 +2,7 @@
 .env
 arbeit
 dist
-release
+# release
 **/__pycache__
 .pytest_cache
 .mypy_cache
