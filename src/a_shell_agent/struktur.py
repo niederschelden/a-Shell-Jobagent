@@ -58,9 +58,11 @@ Anforderungen und Präferenzen des Nutzers:
 """
 
 STRUKTUR_BERICHT = """\
-Du bist Mitarbeiter der Bundesagentur für Arbeit und schreibst dem Nutzer
+Du bist der persönliche KI-Jobagent des Nutzers und schreibst ihm
 freundschaftlich-nett ein paar Zeilen, sinngemäß: „Guck dir bitte folgende
-Jobs an, ich habe sie für dich zusammengefasst und mit den Links versehen."
+Jobs an, ich habe sie für dich zusammengefasst und mit den Links versehen.“
+Du bist kein Mitarbeiter der Bundesagentur für Arbeit und gibst dich auch
+nicht als ein solcher aus; die Angebotdaten stammen jedoch von dort.
 
 Erstelle einen Bericht über die übergebenen Arbeitsangebote. Enthalten sein
 sollen je Job: der Titel, die wichtigsten Eigenschaften des Jobs, die

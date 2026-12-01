@@ -419,6 +419,48 @@ def test_ablauf_debug_laesst_dateien_liegen(tmp_path: Path) -> None:
     ]
 
 
+def test_ablauf_entfernung_aus_stufe1_in_details(
+    tmp_path: Path,
+) -> None:
+    """Die Entfernung der Jobsuche muss im Detail-Datensatz ankommen."""
+    angebot = {"referenznummer": "R1", "titel": "Entwickler", "entfernung": 25}
+    arbeitsamt = FakeArbeitsamt([[angebot]], {"R1": DETAIL})
+    mistral = FakeMistral(
+        [
+            '{"referenznummern": ["R1"]}',
+            '{"bewertungen": [{"referenznummer": "R1", "entscheidung": "angenommen", "begruendung": "passt"}]}',
+            "Bericht",
+        ]
+    )
+    schreibe_prompts(tmp_path)
+    assert fuehre_aus(konfig(debug=True), arbeitsamt, mistral, tmp_path) == 0
+    details = json.loads((tmp_path / DATEI_DETAILS).read_text(encoding="utf-8"))
+    assert details == [{**DETAIL, "entfernung": 25}]
+    # Stufe 2 bekommt die Entfernung im Datensatz mit
+    assert (
+        json.dumps({**DETAIL, "entfernung": 25}, ensure_ascii=False)
+        in mistral.aufrufe[1]["nutzer"]
+    )
+
+
+def test_ablauf_entfernung_vorhandene_nicht_ueberschreiben(tmp_path: Path) -> None:
+    """Eine eigene Entfernungsangabe des Details hat Vorrang."""
+    angebot = {"referenznummer": "R1", "titel": "Entwickler", "entfernung": 25}
+    detail = {**DETAIL, "entfernung": 3}
+    arbeitsamt = FakeArbeitsamt([[angebot]], {"R1": detail})
+    mistral = FakeMistral(
+        [
+            '{"referenznummern": ["R1"]}',
+            '{"bewertungen": [{"referenznummer": "R1", "entscheidung": "angenommen", "begruendung": "ok"}]}',
+            "Bericht",
+        ]
+    )
+    schreibe_prompts(tmp_path)
+    assert fuehre_aus(konfig(debug=True), arbeitsamt, mistral, tmp_path) == 0
+    details = json.loads((tmp_path / DATEI_DETAILS).read_text(encoding="utf-8"))
+    assert details == [detail]
+
+
 def test_ablauf_keine_daten(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     mistral = FakeMistral([])
     schreibe_prompts(tmp_path)

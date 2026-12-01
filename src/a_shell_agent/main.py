@@ -81,12 +81,23 @@ def fuehre_aus(
     for kandidat in kandidaten:
         referenznummer = str(kandidat["referenznummer"])
         try:
-            details.append(arbeitsamt.hole_detail(referenznummer))
+            detail = arbeitsamt.hole_detail(referenznummer)
         except AgentFehler as e:
             fehlerzahl += 1
             print(
                 f"[Warnung] Detailabruf fehlgeschlagen, übersprungen: {e}", flush=True
             )
+            continue
+        # Die Entfernung zur Such-PLZ liefert nur die Jobsuche mit; der
+        # Detail-Datensatz kennt sie nicht. Sie wird daher vom Stufe-1-
+        # Datensatz in den Detail-Datensatz uebernommen, damit Stufe 2 und
+        # der Bericht sie sehen (und nicht ueberschrieben, falls der
+        # Detail-Datensatz doch eine eigene Angabe enthaelt).
+        if isinstance(detail, dict) and "entfernung" not in detail:
+            entfernung = kandidat.get("entfernung")
+            if entfernung is not None:
+                detail["entfernung"] = entfernung
+        details.append(detail)
     if details:
         _schreibe_json(arbeitsverzeichnis / DATEI_DETAILS, details)
     else:
